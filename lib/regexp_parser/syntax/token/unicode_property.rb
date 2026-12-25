@@ -70,6 +70,8 @@ module Regexp::Syntax
 
       Age_V4_0_0 = %i[age=16.0 age=17.0].freeze
 
+      Age_V4_1_0 = %i[age=18.0].freeze
+
       Age = all(:Age_V)
 
       Derived_V1_9_0 = %i[
@@ -360,6 +362,12 @@ module Regexp::Syntax
         todhri
         tolong_siki
         tulu_tigalari
+      ].freeze
+
+      Script_V4_1_0 = %i[
+        jurchen
+        proto_cuneiform
+        seal
       ].freeze
 
       Script = all(:Script_V)
@@ -747,6 +755,16 @@ module Regexp::Syntax
         in_tulu_tigalari
       ].freeze
 
+      UnicodeBlock_V4_1_0 = %i[
+        in_archaic_cuneiform_numerals
+        in_bengali_supplement
+        in_jurchen
+        in_jurchen_radicals
+        in_miscellaneous_symbols_and_arrows_extended
+        in_musical_symbols_supplement
+        in_seal
+      ].freeze
+
       UnicodeBlock = all(:UnicodeBlock_V)
 
       Emoji_V2_5_0 = %i[
@@ -795,6 +813,7 @@ module Regexp::Syntax
       V3_2_0 = all(:V3_2_0)
       V3_5_0 = all(:V3_5_0)
       V4_0_0 = all(:V4_0_0)
+      V4_1_0 = all(:V4_1_0)
 
       All = all(/^V\d+_\d+_\d+$/)
 

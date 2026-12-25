@@ -93,6 +93,7 @@ idsu,ids_unary_operator
 ital,old_italic
 java,javanese
 joinc,join_control
+jurc,jurchen
 kali,kayah_li
 kana,katakana
 khar,kharoshthi
@@ -173,6 +174,7 @@ patws,pattern_white_space
 pauc,pau_cin_hau
 pc,connector_punctuation
 pcm,prepended_concatenation_mark
+pcun,proto_cuneiform
 pd,dash_punctuation
 pe,close_punctuation
 perm,old_permic

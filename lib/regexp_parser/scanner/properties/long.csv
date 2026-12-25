@@ -11,6 +11,7 @@ age=15.0,age=15.0
 age=15.1,age=15.1
 age=16.0,age=16.0
 age=17.0,age=17.0
+age=18.0,age=18.0
 age=2.0,age=2.0
 age=2.1,age=2.1
 age=3.0,age=3.0
@@ -168,6 +169,7 @@ inarabicmathematicalalphabeticsymbols,in_arabic_mathematical_alphabetic_symbols
 inarabicpresentationformsa,in_arabic_presentation_forms_a
 inarabicpresentationformsb,in_arabic_presentation_forms_b
 inarabicsupplement,in_arabic_supplement
+inarchaiccuneiformnumerals,in_archaic_cuneiform_numerals
 inarmenian,in_armenian
 inarrows,in_arrows
 inavestan,in_avestan
@@ -178,6 +180,7 @@ inbasiclatin,in_basic_latin
 inbassavah,in_bassa_vah
 inbatak,in_batak
 inbengali,in_bengali
+inbengalisupplement,in_bengali_supplement
 inberiaerfe,in_beria_erfe
 inbhaiksuki,in_bhaiksuki
 inblockelements,in_block_elements
@@ -301,6 +304,8 @@ ininscriptionalparthian,in_inscriptional_parthian
 inipaextensions,in_ipa_extensions
 initialpunctuation,initial_punctuation
 injavanese,in_javanese
+injurchen,in_jurchen
+injurchenradicals,in_jurchen_radicals
 inkaithi,in_kaithi
 inkaktoviknumerals,in_kaktovik_numerals
 inkanaextendeda,in_kana_extended_a
@@ -363,6 +368,7 @@ inmiscellaneousmathematicalsymbolsa,in_miscellaneous_mathematical_symbols_a
 inmiscellaneousmathematicalsymbolsb,in_miscellaneous_mathematical_symbols_b
 inmiscellaneoussymbols,in_miscellaneous_symbols
 inmiscellaneoussymbolsandarrows,in_miscellaneous_symbols_and_arrows
+inmiscellaneoussymbolsandarrowsextended,in_miscellaneous_symbols_and_arrows_extended
 inmiscellaneoussymbolsandpictographs,in_miscellaneous_symbols_and_pictographs
 inmiscellaneoussymbolssupplement,in_miscellaneous_symbols_supplement
 inmiscellaneoustechnical,in_miscellaneous_technical
@@ -373,6 +379,7 @@ inmongoliansupplement,in_mongolian_supplement
 inmro,in_mro
 inmultani,in_multani
 inmusicalsymbols,in_musical_symbols
+inmusicalsymbolssupplement,in_musical_symbols_supplement
 inmyanmar,in_myanmar
 inmyanmarextendeda,in_myanmar_extended_a
 inmyanmarextendedb,in_myanmar_extended_b
@@ -423,6 +430,7 @@ insamaritan,in_samaritan
 insaurashtra,in_saurashtra
 inscriptionalpahlavi,inscriptional_pahlavi
 inscriptionalparthian,inscriptional_parthian
+inseal,in_seal
 insharada,in_sharada
 insharadasupplement,in_sharada_supplement
 inshavian,in_shavian
@@ -504,6 +512,7 @@ inzanabazarsquare,in_zanabazar_square
 inznamennymusicalnotation,in_znamenny_musical_notation
 javanese,javanese
 joincontrol,join_control
+jurchen,jurchen
 kaithi,kaithi
 kannada,kannada
 katakana,katakana
@@ -607,6 +616,7 @@ phoenician,phoenician
 prependedconcatenationmark,prepended_concatenation_mark
 print,print
 privateuse,private_use
+protocuneiform,proto_cuneiform
 psalterpahlavi,psalter_pahlavi
 punct,punct
 punctuation,punctuation
@@ -617,6 +627,7 @@ rejang,rejang
 runic,runic
 samaritan,samaritan
 saurashtra,saurashtra
+seal,seal
 sentenceterminal,sentence_terminal
 separator,separator
 sharada,sharada
