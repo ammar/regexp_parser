@@ -87,6 +87,17 @@ RSpec.describe('Expression::Base#options') do
       .and change { exp.unicode_classes? }.from(false).to(true)
   end
 
+  # switches only apply until the end of the enclosing group
+  include_examples 'parse', /((?i)(?m)a)b/,
+    [0, 2] => [:literal, i?: true,  m?: true],
+    [1]    => [:literal, i?: false, m?: false]
+  include_examples 'parse', /(?i:(?m)a)b/,
+    [0, 1] => [:literal, i?: true,  m?: true],
+    [1]    => [:literal, i?: false, m?: false]
+  include_examples 'parse', /()(?(1)(?i)a|b)c/,
+    [1, 1, 1] => [:literal, i?: true],
+    [2]       => [:literal, i?: false]
+
   include_examples 'parse', //i,             []           => [:root,         i?: true, x?: false]
   include_examples 'parse', /a/i,            [0]          => [:literal,      i?: true, x?: false]
   include_examples 'parse', /\A/i,           [0]          => [:bos,          i?: true, x?: false]

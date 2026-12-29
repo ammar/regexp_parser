@@ -548,16 +548,17 @@
     };
 
     group_close @group_closed {
+      # options set by a switch such as `(?x)` end with the enclosing group
+      if spacing_stack.length > 1 &&
+         spacing_stack.last[:depth] == group_depth + 1
+        spacing_stack.pop
+        self.free_spacing = spacing_stack.last[:free_spacing]
+      end
+
       if conditional_stack.last == group_depth + 1
         conditional_stack.pop
         emit(:conditional, :close, ')')
       elsif group_depth >= 0
-        if spacing_stack.length > 1 &&
-           spacing_stack.last[:depth] == group_depth + 1
-          spacing_stack.pop
-          self.free_spacing = spacing_stack.last[:free_spacing]
-        end
-
         emit(:group, :close, ')')
       else
         raise ValidationError.for(:group, 'group', 'unmatched close parenthesis')
@@ -874,8 +875,13 @@ class Regexp::Scanner
       spacing_stack << {:free_spacing => free_spacing, :depth => group_depth}
       token = :options
     else
-      # switch for parent group level
-      spacing_stack.last[:free_spacing] = free_spacing
+      # switch for the rest of the enclosing group
+      parent_depth = group_depth - 1
+      if spacing_stack.last[:depth] == parent_depth
+        spacing_stack.last[:free_spacing] = free_spacing
+      else
+        spacing_stack << {:free_spacing => free_spacing, :depth => parent_depth}
+      end
       token = :options_switch
     end
 

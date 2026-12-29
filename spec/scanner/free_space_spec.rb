@@ -148,6 +148,21 @@ RSpec.describe('FreeSpace scanning') do
       27 => [:group,      :close,          ')',     38, 39]
   end
 
+  # switches only apply until the end of the enclosing group
+  describe('scanning after a group that contains an options switch') do
+    include_examples 'scan', /((?x) a ) b/,
+      3 => [:free_space, :whitespace, ' ',  5, 6],
+      7 => [:literal,    :literal,    ' b', 9, 11]
+    include_examples 'scan', /(?=(?x) a) b/,
+      6 => [:literal,    :literal,    ' b', 10, 12]
+    include_examples 'scan', /(?x)((?-x) a) b/,
+      5 => [:literal,    :literal,    ' a', 10, 12],
+      7 => [:free_space, :whitespace, ' ',  13, 14]
+    include_examples 'scan', /()(?(1)(?x) a|b) c/,
+      8  => [:free_space, :whitespace, ' ',  11, 12],
+      13 => [:literal,    :literal,    ' c', 16, 18]
+  end
+
   describe('scanning `#` in regular (non-x mode)') do # c.f. issue 70
     include_examples 'scan', /a#bcd/,
       0 => [:literal, :literal, 'a#bcd', 0, 5]
