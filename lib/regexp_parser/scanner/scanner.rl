@@ -699,7 +699,7 @@ class Regexp::Scanner
     input = input_object.is_a?(Regexp) ? input_object.source : input_object
     self.free_spacing = free_spacing?(input_object, options)
     self.regexp_encoding = extract_encoding(input_object, options)
-    self.spacing_stack = [{:free_spacing => free_spacing, :depth => 0}]
+    self.spacing_stack = [{ free_spacing: free_spacing, depth: 0 }]
 
     # Keep token text stable if a callback mutates the caller's String.
     source = input.dup.freeze
