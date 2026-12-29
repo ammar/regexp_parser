@@ -73,4 +73,12 @@ RSpec.describe('Group scanning') do
   if ruby_version_at_least('2.4.1')
     include_examples 'scan', '(?~abc)', 0 => [:group, :absence, '(?~', 0, 3]
   end
+
+  # comments can include escaped closing parentheses
+  include_examples 'scan', '(?#a\)b)c',
+    0 => [:group,   :comment, '(?#a\)b)', 0, 8],
+    1 => [:literal, :literal, 'c',        8, 9]
+  include_examples 'scan', '((?#a\\\\)b)',
+    1 => [:group,   :comment, '(?#a\\\\)', 1, 8],
+    2 => [:literal, :literal, 'b',         8, 9]
 end
