@@ -13,7 +13,7 @@ module Regexp::Expression
       # Returns a String if reference is by name, Integer if by number.
       def reference
         ref = text.tr("'<>()", "")
-        ref =~ /\D/ ? ref : Integer(ref)
+        ref =~ /\D/ ? ref : Integer(ref, 10)
       end
     end
 

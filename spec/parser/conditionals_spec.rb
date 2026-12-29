@@ -72,4 +72,15 @@ RSpec.describe('Conditional parsing') do
   # test insignificant leading zeros in the condition's group number ref
   include_examples 'parse', /(a)(?(001)T)/,
     [1, 0] => [RE::Conditional::Condition, to_s: '(001)', reference: 1]
+
+  include_examples 'parse', /(a)(?(<1>)T|F)/,
+    [1]    => [RE::Conditional::Expression, to_s: '(?(<1>)T|F)', reference: 1],
+    [1, 0] => [RE::Conditional::Condition,  to_s: '(<1>)',       reference: 1]
+
+  include_examples 'parse', /(a)(?('1')T|F)/,
+    [1, 0] => [RE::Conditional::Condition,  to_s: "('1')",       reference: 1]
+
+  # leading zeros do not make the reference octal
+  include_examples 'parse', /#{'()' * 10}(?(010)T|F)/,
+    [10]   => [RE::Conditional::Expression, to_s: '(?(010)T|F)', reference: 10]
 end

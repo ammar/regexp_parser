@@ -91,7 +91,8 @@
 
   group_name            = ('<' . group_name_id_ab? . '>') |
                           ("'" . group_name_id_sq? . "'");
-  group_lookup          = group_name | group_number;
+  group_lookup          = group_name | group_number |
+                          ('<' . [0-9]+ . '>') | ("'" . [0-9]+ . "'");
 
   group_named           = ('?' . group_name );
 
@@ -392,9 +393,10 @@
   conditional_expression := |*
     group_lookup . ')' {
       text = copy(source, ts, te-1)
-      text =~ /[^0]/ or raise ValidationError.for(:backref, 'condition', 'invalid ref ID')
+      text =~ /[^0<>']/ or raise ValidationError.for(:backref, 'condition', 'invalid ref ID')
       emit(:conditional, :condition, text)
       emit(:conditional, :condition_close, ')')
+      fret; # there is only one condition, `(a)(?(1)<1>)` has a literal branch
     };
 
     any {
