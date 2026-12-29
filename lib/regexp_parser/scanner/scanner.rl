@@ -70,7 +70,7 @@
 
   conditional           = '(?(';
 
-  group_comment         = '?#' . [^)]* . group_close;
+  group_comment         = '?#' . ([^)\\] | backslash . any)* . group_close;
 
   group_atomic          = '?>';
   group_passive         = '?:';
@@ -474,7 +474,7 @@
 
 
     # (?#...) comments: parsed as a single expression, without introducing a
-    # new nesting level. Comments may not include parentheses, escaped or not.
+    # new nesting level. Closing parentheses must be escaped within comments.
     # special case for close to get the correct closing count.
     # ------------------------------------------------------------------------
     (group_open . group_comment) @group_closed {
