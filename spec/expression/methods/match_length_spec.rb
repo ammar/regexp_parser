@@ -20,6 +20,10 @@ RSpec.describe(Regexp::MatchLength) do
   specify('open-end quantified') { expect(ML.of(/a*/).minmax).to eq [0, Float::INFINITY] }
   specify('empty subexpression') { expect(ML.of(//).minmax).to eq [0, 0] }
   specify('anchor') { expect(ML.of(/^$/).minmax).to eq [0, 0] }
+  specify('open-end quantified anchor') { expect(ML.of(/\b*/).minmax).to eq [0, 0] }
+  specify('alternation with open-end quantified anchor') { expect(ML.of(/a|\b*/).minmax).to eq [0, 1] }
+  specify('open-end quantified empty group') { expect(ML.of(/(?:)*/).minmax).to eq [0, 0] }
+  specify('zero repetitions of open-end') { expect(ML.of(/(?:a*){0}/).minmax).to eq [0, 0] }
   specify('lookaround') { expect(ML.of(/(?=abc)/).minmax).to eq [0, 0] }
   specify('free space') { expect(ML.of(/   /x).minmax).to eq [0, 0] }
   specify('comment') { expect(ML.of(/(?#comment)/x).minmax).to eq [0, 0] }

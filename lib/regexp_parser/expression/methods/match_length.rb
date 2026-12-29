@@ -52,6 +52,9 @@ class Regexp::MatchLength
   end
 
   def max
+    # avoid NaN from 0 * Infinity, e.g. for /^*/ or /(?:.*){0}/
+    return 0 if max_rep == 0 || base_max == 0
+
     max_rep * base_max
   end
 
