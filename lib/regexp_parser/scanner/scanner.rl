@@ -183,11 +183,13 @@
 
     '-' {
       # ranges cant start with the opening bracket, a subset, or
-      # intersection/negation/range operators
-      if prev_token[0] == :set
+      # intersection/negation/range operators, nor with the end of another
+      # range, e.g. in `[a-c-e]`, where Ruby treats the second hyphen literally
+      if prev_token[0] == :set || prev_token[3] == range_end_pos
         emit(:literal, :literal, '-')
       else
         emit(:set, :range, '-')
+        self.range_end_pos = char_pos
       end
     };
 
@@ -713,6 +715,7 @@ class Regexp::Scanner
     self.capturing_group_count = 0
     self.conditional_stack = []
     self.char_pos = 0
+    self.range_end_pos = nil
 
     %% write init;
     %% write exec;
@@ -792,7 +795,7 @@ class Regexp::Scanner
                 :free_spacing, :spacing_stack,
                 :regexp_encoding,
                 :group_depth, :set_depth, :conditional_stack,
-                :char_pos
+                :char_pos, :range_end_pos
 
   def extract_encoding(input_object, options)
     if input_object.is_a?(::Regexp)
