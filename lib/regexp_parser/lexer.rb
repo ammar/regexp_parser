@@ -139,21 +139,23 @@ class Regexp::Lexer
   # to the last codepoint, e.g. /\u{61 62 63}{3}/ =~ 'abccc'
   # c.f. #break_literal_run.
   def break_codepoint_list(token)
-    lead, _, tail = token.text.rpartition(' ')
-    return if lead.empty?
+    return unless token.text =~ /\A(.*\h)\s+(\h+)\s*\}\z/m
+
+    lead, last = $1, $2
 
     token_1 = Regexp::Token.new(:escape, :codepoint_list, lead + '}',
-              token.ts, (token.te - tail.length),
+              token.ts, (token.ts + lead.length + 1),
               nesting, set_nesting, conditional_nesting)
-    token_2 = Regexp::Token.new(:escape, :codepoint_list, '\u{' + tail,
-              (token.ts + lead.length + 1), (token.te + 3),
+    text_2 = "\\u{#{last}}"
+    token_2 = Regexp::Token.new(:escape, :codepoint_list, text_2,
+              token_1.te, (token_1.te + text_2.length),
               nesting, set_nesting, conditional_nesting)
 
     # Splitting the codepoint list into two parts changes the correct offsets
-    # of any following tokens because it requires extra chars to represent the
-    # 'virtual' token, e.g. `\u{61 62 63}{3}` is lexed as `\u{61 62}\u{63}{3}`,
-    # which is 3 chars longer.
-    self.shift = shift + 3
+    # of any following tokens, e.g. `\u{61 62 63}{3}` is lexed as
+    # `\u{61 62}\u{63}{3}`, which is 3 chars longer. The difference can vary
+    # because surplus whitespace around the last codepoint is dropped.
+    self.shift = shift + token_2.te - token.te
 
     token_1.previous = preprev_token
     token_1.next = token_2
