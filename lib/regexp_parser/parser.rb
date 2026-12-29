@@ -157,7 +157,12 @@ class Regexp::Parser
       opt_changes[enc_flag] = new_active_opts[enc_flag] = true
     end
 
-    options_stack << new_active_opts
+    if switching_options
+      # Applies to the rest of the enclosing group, which has its own entry.
+      options_stack[-1] = new_active_opts
+    else
+      options_stack << new_active_opts
+    end
 
     options_group = Group::Options.new(token, active_opts)
     options_group.option_changes = opt_changes
@@ -270,6 +275,7 @@ class Regexp::Parser
     case token.token
     when :open
       nest_conditional(Conditional::Expression.new(token, active_opts))
+      options_stack << active_opts
     when :condition
       conditional_nesting.last.condition = Conditional::Condition.new(token, active_opts)
       conditional_nesting.last.add_sequence(active_opts, { ts: token.te })
@@ -277,6 +283,7 @@ class Regexp::Parser
       conditional_nesting.last.add_sequence(active_opts, { ts: token.te })
       self.node = conditional_nesting.last.branches.last
     when :close
+      options_stack.pop
       conditional_nesting.pop
       decrease_nesting
 
