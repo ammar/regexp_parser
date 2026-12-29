@@ -41,7 +41,7 @@
   high_hex_sequence     = 'x' . [89A-Fa-f] . xdigit . ( '\\x' . [89A-Fa-f] . xdigit )*;
 
   codepoint_single      = 'u' . xdigit{4};
-  codepoint_list        = 'u{' . xdigit{1,6} . (space . xdigit{1,6})* . '}';
+  codepoint_list        = 'u{' . space* . xdigit{1,6} . (space+ . xdigit{1,6})* . space* . '}';
   codepoint_sequence    = codepoint_single | codepoint_list;
 
   control_sequence      = ('c' | 'C-') . (backslash . 'M-')? . backslash? . any;
