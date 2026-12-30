@@ -12,8 +12,19 @@ module Regexp::Expression
       # Name or number of the referenced capturing group that determines state.
       # Returns a String if reference is by name, Integer if by number.
       def reference
-        ref = text.tr("'<>()", "")
-        ref =~ /\D/ ? ref : Integer(ref)
+        ref = reference_text
+        ref.tr('+', '') =~ /\D/ ? ref : ref.to_i
+      end
+
+      def recursion_level
+        ref = reference_text
+        ref.tr('+', '') =~ /\D/ ? 0 : ref.split('+').last.to_i
+      end
+
+      private
+
+      def reference_text
+        text[/\A\((?:<(?<txt>.*)>|'(?<txt>.*)'|(?<txt>.*))\)\z/, :txt]
       end
     end
 

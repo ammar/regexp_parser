@@ -72,4 +72,6 @@ RSpec.describe('Conditional parsing') do
   # test insignificant leading zeros in the condition's group number ref
   include_examples 'parse', /(a)(?(001)T)/,
     [1, 0] => [RE::Conditional::Condition, to_s: '(001)', reference: 1]
+  include_examples 'parse', /#{'(a)' * 10}(?(010)T)/,
+    [10, 0] => [RE::Conditional::Condition, to_s: '(010)', reference: 10]
 end

@@ -4,6 +4,7 @@ $VERBOSE = true
 
 require 'leto'
 require 'regexp_property_values'
+require 'timeout'
 require 'warning'
 require_relative 'support/capturing_stderr'
 require_relative 'support/shared_examples'

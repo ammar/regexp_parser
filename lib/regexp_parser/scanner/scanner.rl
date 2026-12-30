@@ -26,8 +26,6 @@
   set_close             = ']';
   brackets              = set_open | set_close;
 
-  comment               = ('#' . [^\n]* . '\n'?);
-
   class_posix           = ('[:' . '^'? . [^\[\]]* . ':]');
 
   line_anchor           = beginning_of_line | end_of_line;
@@ -68,8 +66,6 @@
                             '?'?
                           );
 
-  conditional           = '(?(';
-
   group_comment         = '?#' . ([^)\\] | backslash . any)* . group_close;
 
   group_atomic          = '?>';
@@ -91,15 +87,12 @@
 
   group_name            = ('<' . group_name_id_ab? . '>') |
                           ("'" . group_name_id_sq? . "'");
-  group_lookup          = group_name | group_number;
 
   group_named           = ('?' . group_name );
 
+  # e.g. \k, \g
   group_ref_body        = (('<' . (group_name_id_ab? | group_number) . group_level? '>') |
                            ("'" . (group_name_id_sq? | group_number) . group_level? "'"));
-
-  group_ref             = 'k' . group_ref_body;
-  group_call            = 'g' . group_ref_body;
 
   group_type            = group_atomic | group_passive | group_absence | group_named;
 
@@ -107,6 +100,10 @@
 
   assertion_type        = assertion_lookahead  | assertion_nlookahead |
                           assertion_lookbehind | assertion_nlookbehind;
+
+  conditional           = '(?(';
+  conditional_ref       = group_ref_body | group_number |
+                          '<' . group_number . '>' | "'" . group_number . "'";
 
   # characters that 'break' a literal
   meta_char             = dot | backslash | alternation |
@@ -392,11 +389,12 @@
   # conditional expressions scanner
   # --------------------------------------------------------------------------
   conditional_expression := |*
-    group_lookup . ')' {
+    (conditional_ref . ')') $eof(premature_end_error) {
       text = copy(source, ts, te-1)
-      text =~ /[^0]/ or raise ValidationError.for(:backref, 'condition', 'invalid ref ID')
+      text =~ /[^0<>']/ or raise ValidationError.for(:backref, 'condition', 'invalid ref ID')
       emit(:conditional, :condition, text)
       emit(:conditional, :condition_close, ')')
+      fret; # there is only one condition, `<1>` in `(a)(?(1)<1>)` is a literal
     };
 
     any {
@@ -570,7 +568,7 @@
 
     # Group backreference, named and numbered
     # ------------------------------------------------------------------------
-    backslash . (group_ref) > (backslashed, 4) {
+    backslash . 'k' . (group_ref_body <>eof(premature_end_error)) > (backslashed, 4) {
       case text = copy(source, ts, te)
       when /^\\k(.)[^0-9\-][^+\-]*['>]$/
         emit(:backref, $1 == '<' ? :name_ref_ab : :name_ref_sq, text)
@@ -589,7 +587,7 @@
 
     # Group call, named and numbered
     # ------------------------------------------------------------------------
-    backslash . (group_call) > (backslashed, 4) {
+    backslash . 'g' . (group_ref_body <>eof(premature_end_error)) > (backslashed, 4) {
       case text = copy(source, ts, te)
       when /^\\g(.)[^0-9+\-].*['>]$/
         emit(:backref, $1 == '<' ? :name_call_ab : :name_call_sq, text)
@@ -646,13 +644,19 @@
       fcall escape_sequence;
     };
 
-    comment {
+    # Comments and free space
+    # ------------------------------------------------------------------------
+    '#' {
       if free_spacing
-        emit(:free_space, :comment, copy(source, ts, te))
+        comment_end = te
+        while comment_end < eof
+          comment_end += 1
+          break if data[comment_end - 1] == 0x0A # \n
+        end
+        emit(:free_space, :comment, copy(source, ts, comment_end))
+        fexec comment_end;
       else
-        # consume only the pound sign (#) and backtrack to do regular scanning
-        append_literal(source, ts, ts + 1)
-        fexec ts + 1;
+        append_literal(source, ts, te)
       end
     };
 

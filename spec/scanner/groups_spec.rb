@@ -30,6 +30,10 @@ RSpec.describe('Group scanning') do
   include_examples 'scan', "(?<)x>y)",        0 => [:group,     :named_ab,       '(?<)x>',     0, 6]
   include_examples 'scan', "(?')x'y)",        0 => [:group,     :named_sq,       "(?')x'",     0, 6]
   include_examples 'scan', "(?'!x'y)",        0 => [:group,     :named_sq,       "(?'!x'",     0, 6]
+  include_examples 'scan', "(?<'x'>y)",       0 => [:group,     :named_ab,       "(?<'x'>",    0, 7]
+  include_examples 'scan', "(?<''x''>y)",     0 => [:group,     :named_ab,       "(?<''x''>",  0, 9]
+  include_examples 'scan', "(?'<x>'y)",       0 => [:group,     :named_sq,       "(?'<x>'",    0, 7]
+  include_examples 'scan', "(?'<<x>>'y)",     0 => [:group,     :named_sq,       "(?'<<x>>'",  0, 9]
 
   # Passive groups
   include_examples 'scan', '(?:abc)',         0 => [:group,     :passive,        '(?:',        0, 3]

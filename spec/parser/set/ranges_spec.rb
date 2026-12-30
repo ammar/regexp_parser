@@ -84,6 +84,8 @@ RSpec.describe('CharacterSet::Range parsing') do
       expect(Regexp.new('[bc-&&[\-ab]]')).to     match 'b'
       expect(Regexp.new('[bc-&&[\-ab]]')).not_to match 'a'
       expect(Regexp.new('[bc-&&[\-ab]]')).not_to match 'c'
+
+      expect('abcde-'.scan(Regexp.new('[a-c-e]'))).to eq(['a', 'b', 'c', 'e', '-'])
     end
   end
 end

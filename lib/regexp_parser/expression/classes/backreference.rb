@@ -5,23 +5,17 @@ module Regexp::Expression
     class Base < Regexp::Expression::Base; end
 
     class Number < Backreference::Base
-      attr_reader :number
-      alias reference number
-
-      def initialize(token, options = {})
-        @number = token.text[/-?\d+/].to_i
-        super
+      def reference
+        text[/-?\d+/].to_i
       end
+      alias number reference
     end
 
     class Name < Backreference::Base
-      attr_reader :name
-      alias reference name
-
-      def initialize(token, options = {})
-        @name = token.text[3..-2]
-        super
+      def reference
+        text[3..-2]
       end
+      alias name reference
     end
 
     class NumberRelative     < Backreference::Number
@@ -34,21 +28,24 @@ module Regexp::Expression
     class NumberCallRelative < Backreference::NumberRelative; end
 
     class NumberRecursionLevel < Backreference::NumberRelative
-      attr_reader :recursion_level
+      def reference
+        text[3..-2].split(/(?=[+-])/)[0].to_i
+      end
+      alias number reference
 
-      def initialize(token, options = {})
-        super
-        @number, @recursion_level = token.text[3..-2].split(/(?=[+-])/).map(&:to_i)
+      def recursion_level
+        text[3..-2].split(/(?=[+-])/)[1].to_i
       end
     end
 
     class NameRecursionLevel < Backreference::Name
-      attr_reader :recursion_level
+      def reference
+        text[3..-2].split(/(?=[+-])/)[0]
+      end
+      alias name reference
 
-      def initialize(token, options = {})
-        super
-        @name, recursion_level = token.text[3..-2].split(/(?=[+-])/)
-        @recursion_level = recursion_level.to_i
+      def recursion_level
+        text[3..-2].split(/(?=[+-])/)[1].to_i
       end
     end
   end

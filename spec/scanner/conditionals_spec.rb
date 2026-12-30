@@ -3,20 +3,25 @@
 require 'spec_helper'
 
 RSpec.describe('Conditional scanning') do
-  include_examples 'scan', /(a)(?(1)T|F)1/,       3  => [:conditional,  :open,            '(?',  3,  5]
-  include_examples 'scan', /(a)(?(1)T|F)2/,       4  => [:conditional,  :condition_open,  '(',   5,  6]
-  include_examples 'scan', /(a)(?(1)T|F)3/,       5  => [:conditional,  :condition,       '1',   6,  7]
-  include_examples 'scan', /(a)(?(1)T|F)4/,       6  => [:conditional,  :condition_close, ')',   7,  8]
-  include_examples 'scan', /(a)(?(1)T|F)5/,       7  => [:literal,      :literal,         'T',   8,  9]
-  include_examples 'scan', /(a)(?(1)T|F)6/,       8  => [:conditional,  :separator,       '|',   9,  10]
-  include_examples 'scan', /(a)(?(1)T|F)7/,       9  => [:literal,      :literal,         'F',   10, 11]
-  include_examples 'scan', /(a)(?(1)T|F)8/,       10 => [:conditional,  :close,           ')',   11, 12]
+  include_examples 'scan', /(a)(?(1)T|F)1/,
+    3  => [:conditional,  :open,            '(?',  3,  5],
+    4  => [:conditional,  :condition_open,  '(',   5,  6],
+    5  => [:conditional,  :condition,       '1',   6,  7],
+    6  => [:conditional,  :condition_close, ')',   7,  8],
+    7  => [:literal,      :literal,         'T',   8,  9],
+    8  => [:conditional,  :separator,       '|',   9,  10],
+    9  => [:literal,      :literal,         'F',   10, 11],
+    10 => [:conditional,  :close,           ')',   11, 12],
+    11 => [:literal,      :literal,         '1',   12, 13]
+
   include_examples 'scan', /(a)(?(1)TRUE)9/,      8  => [:conditional,  :close,           ')',   12, 13]
   include_examples 'scan', /(a)(?(1)TRUE|)10/,    8  => [:conditional,  :separator,       '|',   12, 13]
   include_examples 'scan', /(a)(?(1)TRUE|)11/,    9  => [:conditional,  :close,           ')',   13, 14]
   include_examples 'scan', /(?<N>A)(?(<N>)T|F)1/, 5  => [:conditional,  :condition,       '<N>', 10, 13]
   include_examples 'scan', /(?'N'A)(?('N')T|F)2/, 5  => [:conditional,  :condition,       "'N'", 10, 13]
   include_examples 'scan', /(a)(?(001)T)/,        5  => [:conditional,  :condition,       '001', 6,  9]
+  include_examples 'scan', /(a)(?(1)1)b/,         7  => [:literal,      :literal,         '1',   8, 9]
+
 
   include_examples 'scan', /(a(b(c)))(?(1)(?(2)d|(?(3)e|f))|(?(2)(?(1)g|h)))/,
     0  => [:group,        :capture,         '(',   0,  1],
@@ -134,4 +139,24 @@ RSpec.describe('Conditional scanning') do
     10 => [:group,       :comment, '(?#hello)', 11, 20],
     11 => [:literal,     :literal, 'd',         20, 21],
     12 => [:conditional, :close,   ')',         21, 22]
+
+
+  # number references can be in brackets or quotes
+  include_examples 'scan', /(a)(?(<1>)b)/, 5 => [:conditional, :condition, '<1>', 6, 9]
+  include_examples 'scan', /(a)(?('1')b)/, 5 => [:conditional, :condition, "'1'", 6, 9]
+
+  # names can contain the other delimiter
+  include_examples 'scan', /(?'<x>'a)(?('<x>')b)/, 5 => [:conditional, :condition, "'<x>'", 12, 17]
+  include_examples 'scan', /(?<'x'>a)(?(<'x'>)b)/, 5 => [:conditional, :condition, "<'x'>", 12, 17]
+
+  # number references can be relative and have a recursion level
+  include_examples 'scan', /(a)(?(<-1>)b)/, 5 => [:conditional, :condition, '<-1>', 6, 10]
+  include_examples 'scan', /(a)(?(<1+0>)b)/, 5 => [:conditional, :condition, '<1+0>', 6, 11]
+
+  describe 'it scans long lines with conditional openings in linear time' do # regression test
+    it 'scans long lines with conditional openings in linear time' do
+      body = '(?(<a' * 2_000
+      expect { Timeout.timeout(0.1) { RS.scan(body) } }.to raise_error(RS::PrematureEndError)
+    end
+  end
 end

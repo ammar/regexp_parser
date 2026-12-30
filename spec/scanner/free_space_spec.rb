@@ -183,4 +183,12 @@ RSpec.describe('FreeSpace scanning') do
       0 => [:literal, :literal, 'a # ', 0, 4],
       1 => [:group,   :capture, '(',    4, 5]
   end
+
+  describe 'scanning `#` takes linear time' do
+    it 'scans long lines with # in linear time' do # regression test
+      body = 'a#' * 2_000
+      expect { Timeout.timeout(0.1) { RS.scan(body) } }.not_to raise_error
+      expect { Timeout.timeout(0.1) { RS.scan(/#{body}/x) } }.not_to raise_error
+    end
+  end
 end
