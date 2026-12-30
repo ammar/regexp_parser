@@ -105,4 +105,9 @@ b/x,                                          0 => [:literal,  :literal,        
   include_examples 'scan', n.('a\M-\c\\\\'),  1 => [:escape,  :meta_sequence,    '\M-\c\\\\',      1,  8]
   include_examples 'scan', n.('a\M-\C-Bc'),   1 => [:escape,  :meta_sequence,    '\M-\C-B',        1,  8]
   include_examples 'scan', n.('a\M-\C-\\\\'), 1 => [:escape,  :meta_sequence,    '\M-\C-\\\\',     1,  9]
+
+  # multibyte characters after the sequence
+  include_examples 'scan', 'a\cBü',           1 => [:escape,  :control,          '\cB',            1,  4]
+  include_examples 'scan', 'a\C-bü',          1 => [:escape,  :control,          '\C-b',           1,  5]
+  include_examples 'scan', '[\cBü]ü',         1 => [:escape,  :control,          '\cB',            1,  4]
 end

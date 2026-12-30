@@ -896,7 +896,8 @@ class Regexp::Scanner
   end
 
   def emit_meta_control_sequence(data, source, ts, te, token)
-    if data.last < 0x00 || data.last > 0x7F
+    # data has signed bytes, so parts of multibyte characters are negative
+    if data[te - 1] < 0
       raise ValidationError.for(:sequence, 'escape', token.to_s)
     end
     emit(:escape, token, copy(source, ts-1, te))
