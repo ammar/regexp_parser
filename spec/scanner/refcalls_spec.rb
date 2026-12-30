@@ -71,4 +71,11 @@ RSpec.describe('RefCall scanning') do
 
   include_examples 'scan', '(abc)\k<+1-0>',     3 => [:backref, :name_recursion_ref_ab,   '\k<+1-0>',   5, 13]
   include_examples 'scan', "(abc)\\k'+1-0'",    3 => [:backref, :name_recursion_ref_sq,   "\\k'+1-0'",  5, 13]
+
+  describe 'it scans long lines with refcall openings in linear time' do # regression test
+    it 'scans long lines with refcall openings in linear time' do
+      body = '\k<a' * 2_000
+      expect { Timeout.timeout(0.1) { RS.scan(body) } }.to raise_error(RS::PrematureEndError)
+    end
+  end
 end
