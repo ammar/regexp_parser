@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.14.1] - 2026-12-30 - Janosch Müller
+
+### Fixed
+
+- scanning of literal hyphens after a range in a set, e.g. `/[a-c-e]/`
+  * used to be incorrectly scanned as second range
+- scanning of closing brackets at the start of sets, e.g. `/[]]/`
+  * used to be incorrectly scanned as set end, ruby treats them as literals
+- option switches affecting `#options` of expressions outside their group
+  * e.g. in `/((?i)(?m)a)b/` neither option should apply to `b`
+- scanning of escaped closing parentheses in comment groups, e.g. `(?#a\)b)`
+- handling of leading, trailing and repeated whitespace in codepoint lists,
+  e.g. `\u{ 62  63 }`
+- scanning of group names containing the other delimiter, e.g. `(?'<x>'a)`
+- support for numbers with brackets, quotes, or recursion levels in conditions
+  * e.g. `/(a)(?(<1+0>)b)/` or `/(a)(?('1')b)/`
+- `Condition#reference` for some cases with leading zeros, e.g. `(?(010)T)`
+- `#match_length` for patterns such as `/(?:)*/` or `/(?:a*){0}/`
+- thanks to [Marco](https://github.com/marco8154) for all of the above
+
 ## [2.14.0] - 2026-12-25 - Janosch Müller
 
 ### Added
