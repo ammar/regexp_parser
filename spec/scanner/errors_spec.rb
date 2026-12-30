@@ -56,6 +56,7 @@ RSpec.describe(Regexp::Scanner) do
   include_examples 'scan error', RS::InvalidSequenceError, 'invalid c-seq', '\cü'
   include_examples 'scan error', RS::InvalidSequenceError, 'invalid c-seq', '\c\M-ü'
   include_examples 'scan error', RS::InvalidSequenceError, 'invalid c-seq', '\C-ü'
+  include_examples 'scan error', RS::InvalidSequenceError, 'invalid c-seq', '\C-üa'
   include_examples 'scan error', RS::InvalidSequenceError, 'invalid c-seq', '\C-\M-ü'
   include_examples 'scan error', RS::InvalidSequenceError, 'invalid m-seq', '\M-ü'
   include_examples 'scan error', RS::InvalidSequenceError, 'invalid m-seq', '\M-\cü'
