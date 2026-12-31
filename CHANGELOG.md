@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.14.2] - 2026-12-31 - Janosch Müller
+
+### Fixed
+
+- fixed scanning of meta/control sequences followed by multibyte chars
+  * e.g. `\cBü`
+  * thanks to [Filip Nowakowicz](https://github.com/FilipNowakowicz)
+
 ## [2.14.1] - 2026-12-30 - Janosch Müller
 
 ### Fixed
