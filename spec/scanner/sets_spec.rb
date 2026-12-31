@@ -100,6 +100,25 @@ RSpec.describe('Set scanning') do
   include_examples 'scan', /[[a]-c]/,               4 => [:literal, :literal,        '-',          4, 5]
   include_examples 'scan', /[^-c]/,                 2 => [:literal, :literal,        '-',          2, 3]
 
+  # a leading `]` is literal if there is another one to close the set
+  include_examples 'scan', '[]a]',
+    1 => [:literal, :literal, ']',   1, 2],
+    2 => [:literal, :literal, 'a',   2, 3],
+    3 => [:set,     :close,   ']',   3, 4]
+  include_examples 'scan', '[^]]b',
+    2 => [:literal, :literal, ']',   2, 3],
+    3 => [:set,     :close,   ']',   3, 4],
+    4 => [:literal, :literal, 'b',   4, 5]
+  include_examples 'scan', '[a[]b]]',
+    3 => [:literal, :literal, ']',   3, 4],
+    5 => [:set,     :close,   ']',   5, 6],
+    6 => [:set,     :close,   ']',   6, 7]
+  include_examples 'scan', '[]-a]',
+    2 => [:set,     :range,   '-',   2, 3]
+  include_examples 'scan', '[]\]',
+    1 => [:set,     :close,   ']',   1, 2],
+    2 => [:escape,  :set_close, '\]', 2, 4]
+
   include_examples 'scan', /[a[:digit:]c]/,         2 => [:posixclass,    :digit,    '[:digit:]',  2, 11]
   include_examples 'scan', /[[:digit:][:space:]]/,  2 => [:posixclass,    :space,    '[:space:]', 10, 19]
   include_examples 'scan', /[[:^digit:]]/,          1 => [:nonposixclass, :digit,    '[:^digit:]', 1, 11]

@@ -146,12 +146,17 @@
   # closing bracket of the set.
   # --------------------------------------------------------------------------
   character_set := |*
-    set_close > (set_meta, 2) @set_closed {
-      emit(:set, :close, copy(source, ts, te))
-      if in_set?
-        fret;
+    set_close > (set_meta, 2) {
+      if literal_set_close?(source, te)
+        emit(:literal, :literal, ']')
       else
-        fgoto main;
+        self.set_depth = set_depth - 1
+        emit(:set, :close, ']')
+        if in_set?
+          fret;
+        else
+          fgoto main;
+        end
       end
     };
 
@@ -828,6 +833,20 @@ class Regexp::Scanner
 
   def in_set?
     set_depth > 0
+  end
+
+  # Like Ruby, treat a closing bracket at the very start of a set as a literal
+  # if there is another, unescaped one to close the set, e.g. `[]a]`, `[^]a]`.
+  def literal_set_close?(source, te)
+    return false unless prev_token[0] == :set &&
+                        (prev_token[1] == :open || prev_token[1] == :negate)
+
+    pos = te
+    while (byte = source.getbyte(pos))
+      return true if byte == 0x5D # ]
+      pos += byte == 0x5C ? 2 : 1 # skip escaped characters
+    end
+    false
   end
 
   # Ragel offsets are bytes; emitted token positions are characters.
